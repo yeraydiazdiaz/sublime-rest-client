@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from rest_client import Request, parser
@@ -267,3 +269,66 @@ def test_body_must_be_treated_as_rest_of_block(sep: str) -> None:
         headers={"content-type": "application/json"},
         body="\n".join(['{ "foo": "bar",', "", "", '"fizz": "buzz" }']),
     )
+
+
+def test_client_cert_path_is_relative_to_request_file(tmp_path: Path) -> None:
+    contents = "\n".join(
+        [
+            "@client_cert = certs/client.pem",
+            "https://example.org",
+        ]
+    )
+
+    req = parser.parse(contents, 0, base_dir=str(tmp_path))
+
+    assert req.client_cert == str(tmp_path / "certs" / "client.pem")
+
+
+def test_client_cert_key_and_password(tmp_path: Path) -> None:
+    contents = "\n".join(
+        [
+            "@client_cert = certs/client.pem",
+            "@key_file = certs/client.key",
+            "@key_password = secret",
+            "https://example.org",
+        ]
+    )
+
+    req = parser.parse(contents, 0, base_dir=str(tmp_path))
+
+    assert req.client_cert == str(tmp_path / "certs" / "client.pem")
+    assert req.key_file == str(tmp_path / "certs" / "client.key")
+    assert req.key_password == "secret"
+
+
+def test_client_cert_key_password_from_dotenv(tmp_path: Path) -> None:
+    contents = "\n".join(
+        [
+            "@client_cert = certs/client.pem",
+            "@key_file = certs/client.key",
+            "@key_password = {{$dotenv KEY_PASSWORD}}",
+            "https://example.org",
+        ]
+    )
+
+    req = parser.parse(
+        contents, 0, dotenv_vars={"KEY_PASSWORD": "secret"}, base_dir=str(tmp_path)
+    )
+
+    assert req.client_cert == str(tmp_path / "certs" / "client.pem")
+    assert req.key_file == str(tmp_path / "certs" / "client.key")
+    assert req.key_password == "secret"
+
+
+def test_client_cert_absolute_path_is_unchanged(tmp_path: Path) -> None:
+    cert_path = tmp_path / "client.pem"
+    contents = "\n".join(
+        [
+            f"@client_cert = {cert_path}",
+            "https://example.org",
+        ]
+    )
+
+    req = parser.parse(contents, 0, base_dir=str(tmp_path))
+
+    assert req.client_cert == str(cert_path)

@@ -66,9 +66,40 @@ class Response:
     data: str
 
 
+def _get_pool(
+    request: Request,
+) -> Union[urllib3.PoolManager, urllib3.HTTPSConnectionPool]:
+    if not request.client_cert:
+        return manager.get_pool(request.host)
+
+    if not os.path.isfile(request.client_cert):
+        raise ValueError(f"Client certificate not found: {request.client_cert}")
+
+    if request.key_file and not os.path.isfile(request.key_file):
+        raise ValueError(f"Client key file not found: {request.key_file}")
+
+    # Reuse the default pool's TLS and proxy options, honouring any
+    # per-host settings, and add the client certificate for this request.
+    pool_options = dict(manager.default_pool.connection_pool_kw)
+    host_pool = manager.pools_per_host.get(request.host)
+    if host_pool is not None:
+        if host_pool.cert_reqs is not None:
+            pool_options["cert_reqs"] = host_pool.cert_reqs
+        if host_pool.ca_certs is not None:
+            pool_options["ca_certs"] = host_pool.ca_certs
+
+    pool_options.update(
+        cert_file=request.client_cert,
+        key_file=request.key_file,
+        key_password=request.key_password,
+    )
+    return urllib3.PoolManager(**pool_options)
+
+
 def request(request: Request) -> Response:
     print(f"Requesting {request.method} {request.url}")
-    pool = manager.get_pool(request.host)
+
+    pool = _get_pool(request)
     response = pool.request(
         request.method,
         request.url,

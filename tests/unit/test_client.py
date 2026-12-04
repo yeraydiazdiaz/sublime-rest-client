@@ -29,6 +29,14 @@ def test_request(httpserver: HTTPServer) -> None:
     assert json.loads(response.data) == response_body
 
 
+def test_request_with_missing_client_cert() -> None:
+    client.manager.configure({})
+    req = Request(url="https://example.org", client_cert="missing.pem")
+
+    with pytest.raises(ValueError, match="Client certificate not found"):
+        client.request(req)
+
+
 def test_manager_configure_with_no_hosts() -> None:
     client.manager.configure({})
     assert client.manager.pools_per_host == {}

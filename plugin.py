@@ -79,7 +79,9 @@ class RestRequestCommand(sublime_plugin.WindowCommand):
         dotenv_vars = self._read_dotenv_vars()
 
         try:
-            request = parser.parse(contents, pos, dotenv_vars)
+            filename = self.request_view.file_name()
+            base_dir = os.path.dirname(filename) if filename else None
+            request = parser.parse(contents, pos, dotenv_vars, base_dir)
         except Exception:
             self.log_to_status(
                 "Error while parsing REST request. "

@@ -1,4 +1,5 @@
 import base64
+import os
 import re
 from typing import Dict, List, Mapping, Optional, Tuple
 
@@ -8,6 +9,7 @@ BOUNDARY = "###"
 
 VARIABLES_RE = re.compile(r"^@(\w+)\s*=\s*(.+)$", re.MULTILINE)
 BASIC_AUTH_RE = re.compile(r"^basic(?:\s+(.*))?$", re.IGNORECASE)
+PATH_VARIABLES = {"client_cert", "key_file"}
 
 
 class ParserError(Exception):
@@ -15,7 +17,10 @@ class ParserError(Exception):
 
 
 def parse(
-    contents: str, pos: int, dotenv_vars: Optional[Dict[str, Optional[str]]] = None
+    contents: str,
+    pos: int,
+    dotenv_vars: Optional[Dict[str, Optional[str]]] = None,
+    base_dir: Optional[str] = None,
 ) -> Request:
     """
     Constructs a Request object from the contents of the view and the position
@@ -45,20 +50,29 @@ def parse(
     """
     dotenv_vars = {} if dotenv_vars is None else dotenv_vars
     try:
-        variables = _get_variables(contents)
+        variables = _get_variables(contents, base_dir)
         block = _get_request_block(contents, pos)
-        block = _apply_variable_substitution(
-            block,
-            variables,
-            {k: v if v is not None else "" for k, v in dotenv_vars.items()},
-        )
-        return _parse_request_block(block)
+        resolved_dotenv_vars = {
+            k: v if v is not None else "" for k, v in dotenv_vars.items()
+        }
+        block = _apply_variable_substitution(block, variables, resolved_dotenv_vars)
+        return _parse_request_block(block, variables, resolved_dotenv_vars)
     except ValueError as exc:
         raise ParserError("Error parsing request block") from exc
 
 
-def _get_variables(contents: str) -> Mapping[str, str]:
-    return {name: value.strip() for name, value in VARIABLES_RE.findall(contents)}
+def _get_variables(contents: str, base_dir: Optional[str]) -> Mapping[str, str]:
+    variables = {}
+
+    for name, value in VARIABLES_RE.findall(contents):
+        value = value.strip()
+
+        if name in PATH_VARIABLES and base_dir and value and not os.path.isabs(value):
+            value = os.path.normpath(os.path.join(base_dir, value))
+
+        variables[name] = value
+
+    return variables
 
 
 def _get_request_block(contents: str, pos: int) -> str:
@@ -75,13 +89,32 @@ def _get_request_block(contents: str, pos: int) -> str:
     return "\n".join(lines).strip()
 
 
-def _parse_request_block(block: str) -> Request:
+def _parse_request_block(
+    block: str, variables: Mapping[str, str], dotenv_vars: Dict[str, str]
+) -> Request:
     [url_section, *body_section] = block.split("\n\n", maxsplit=1)
     method, url, headers = _parse_url_section(url_section)
     body = None
     if body_section:
         body = body_section[0].strip() or None
-    return Request(url=url, method=method, headers=headers, body=body)
+    return Request(
+        url=url,
+        method=method,
+        headers=headers,
+        body=body,
+        client_cert=_get_option("client_cert", variables, dotenv_vars),
+        key_file=_get_option("key_file", variables, dotenv_vars),
+        key_password=_get_option("key_password", variables, dotenv_vars),
+    )
+
+
+def _get_option(
+    name: str, variables: Mapping[str, str], dotenv_vars: Dict[str, str]
+) -> Optional[str]:
+    value = variables.get(name)
+    if value is None:
+        return None
+    return _apply_variable_substitution(value, variables, dotenv_vars)
 
 
 def _parse_url_section(

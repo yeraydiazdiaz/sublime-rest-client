@@ -249,6 +249,38 @@ Variables can be used in Basic credentials as usual:
 Authorization: Basic {{username}}:{{$dotenv PASSWORD}}
 ```
 
+### Client certificate authentication (mTLS)
+
+Client certificates can be configured per request file using variables. Relative
+paths are resolved from the directory containing the request file.
+
+Use a single PEM file containing both the certificate and private key:
+
+```
+@client_cert = certs/client.pem
+
+GET https://example.org
+```
+
+Or provide the certificate, key file and key password separately. Keep the
+password out of the request file by defining it in a `.env` file:
+
+Contents of `.env`
+
+```
+KEY_PASSWORD=secret
+```
+
+Request file:
+
+```
+@client_cert = certs/client.pem
+@key_file = certs/client.key
+@key_password = {{$dotenv KEY_PASSWORD}}
+
+GET https://example.org
+```
+
 ## Development
 
 1. Install the [`just`](https://github.com/casey/just) command runner
