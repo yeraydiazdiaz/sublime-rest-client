@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix crash when no request block at position.
+
 ## 1.2.3 (2026-08-10)
 
 - Add support for automatic basic auth

@@ -80,7 +80,8 @@ class RestRequestCommand(sublime_plugin.WindowCommand):
 
         try:
             request = parser.parse(contents, pos, dotenv_vars)
-        except Exception:
+        except Exception as exc:
+            print(exc)
             self.log_to_status(
                 "Error while parsing REST request. "
                 "Please check the console (View > Show Console) "
@@ -88,10 +89,13 @@ class RestRequestCommand(sublime_plugin.WindowCommand):
                 "https://github.com/yeraydiazdiaz/sublime-rest-client/issues"
             )
         else:
-            self.request_view.assign_syntax("scope:source.http")
-            thread = HttpRequestThread(request)
-            thread.start()
-            self.handle_thread(thread)
+            if request is None:
+                self.log_to_status("No request block detected at position.")
+            else:
+                self.request_view.assign_syntax("scope:source.http")
+                thread = HttpRequestThread(request)
+                thread.start()
+                self.handle_thread(thread)
 
     def handle_thread(self, thread: HttpRequestThread) -> None:
         if thread.is_alive():

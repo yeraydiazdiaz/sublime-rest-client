@@ -16,7 +16,7 @@ class ParserError(Exception):
 
 def parse(
     contents: str, pos: int, dotenv_vars: Optional[Dict[str, Optional[str]]] = None
-) -> Request:
+) -> Optional[Request]:
     """
     Constructs a Request object from the contents of the view and the position
     of the cursor in it.
@@ -47,6 +47,8 @@ def parse(
     try:
         variables = _get_variables(contents)
         block = _get_request_block(contents, pos)
+        if block == "":
+            return None
         block = _apply_variable_substitution(
             block,
             variables,
