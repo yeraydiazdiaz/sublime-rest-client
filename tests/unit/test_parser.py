@@ -267,3 +267,28 @@ def test_body_must_be_treated_as_rest_of_block(sep: str) -> None:
         headers={"content-type": "application/json"},
         body="\n".join(['{ "foo": "bar",', "", "", '"fizz": "buzz" }']),
     )
+
+
+@pytest.mark.parametrize(
+    "pos,should_be_none",
+    (
+        [0, True],
+        [30, True],
+        [60, False],
+    ),
+)
+@pytest.mark.parametrize("sep", ("\n", "\r\n"))
+def test_no_request_block_at_position(sep: str, pos: int, should_be_none: bool) -> None:
+    contents = sep.join(
+        [
+            "@token = 1234",
+            "### comment",
+            "@other = abc",
+            "### another comment",
+            "https://example.org",
+        ]
+    )
+
+    req = parser.parse(contents, pos)
+
+    assert (req is None) == should_be_none
