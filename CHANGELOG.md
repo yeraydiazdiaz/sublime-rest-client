@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.4 (2026-12-23)
 
 - Fix crash when no request block at position
 - Do not require basic auth to have username:password form
