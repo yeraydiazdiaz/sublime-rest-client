@@ -133,9 +133,7 @@ def _encode_basic_auth_header(key: str, value: str) -> str:
 
     credentials = basic_auth_match.group(1) or ""
     if ":" not in credentials:
-        raise ParserError(
-            "Basic authorization credentials must use the format 'username:password'"
-        )
+        return value
 
     encoded_credentials = base64.b64encode(credentials.encode("utf-8")).decode("ascii")
     return f"Basic {encoded_credentials}"

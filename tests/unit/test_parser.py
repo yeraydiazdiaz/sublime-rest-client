@@ -134,6 +134,7 @@ def test_headers_must_not_be_mixed_with_query_params(sep: str) -> None:
         ("Authorization: Basic user:passwd", "Basic dXNlcjpwYXNzd2Q="),
         ("authorization: bAsIc  user:pa:ss", "Basic dXNlcjpwYTpzcw=="),
         ("Authorization: Basic café:pässword", "Basic Y2Fmw6k6cMOkc3N3b3Jk"),
+        ("authorization: bAsIc dXNlcjpwYTpzcw==", "bAsIc dXNlcjpwYTpzcw=="),
         ("Authorization: Bearer token", "Bearer token"),
     ],
 )
@@ -165,14 +166,6 @@ def test_basic_authorization_header_uses_substituted_variables(sep: str) -> None
     assert req == Request(
         url="https://example.org", headers={"Authorization": "Basic dXNlcjpwYXNzd2Q="}
     )
-
-
-@pytest.mark.parametrize("value", ("Basic username", "Basic", "Basic   "))
-def test_basic_authorization_header_requires_username_and_password(value: str) -> None:
-    contents = "\n".join(["https://example.org", f"Authorization: {value}"])
-
-    with pytest.raises(parser.ParserError, match="username:password"):
-        _ = parser.parse(contents, 0)
 
 
 @pytest.mark.parametrize("sep", ("\n", "\r\n"))
