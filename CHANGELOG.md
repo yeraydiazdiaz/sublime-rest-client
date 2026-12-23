@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Fix crash when no request block at position.
+- Fix crash when no request block at position
+- Do not require basic auth to have username:password form
+  + The header value now respects the original value and only encodes the header if it
+  is in that form
 
 ## 1.2.3 (2026-08-10)
 
