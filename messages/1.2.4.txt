@@ -1,0 +1,6 @@
+# 1.2.4 (2026-12-23)
+
+- Fix crash when no request block at position
+- Do not require basic auth to have username:password form
+  + The header value now respects the original value and only encodes the header if it
+  is in that form
