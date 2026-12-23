@@ -81,7 +81,7 @@ class TestRestClient(DeferrableTestCase):
         yield TIMEOUT
         status, headers, body = self._get_response_json()
         self.assertEqual(status, "GET https://httpbin.org/get 200 OK")
-        self.assertIn("Date", headers)
+        self.assertIn("date", headers)
         self.assertIn("url", body)
 
     def test_get_with_variable(self) -> Iterator[int]:
@@ -98,8 +98,8 @@ class TestRestClient(DeferrableTestCase):
         yield TIMEOUT
         status, headers, body = self._get_response_json()
         self.assertEqual(status, "GET https://httpbin.org/get 200 OK")
-        self.assertIn("Date", headers)
-        self.assertEquals(body["headers"]["Authentication"], "Bearer ABC123")
+        self.assertIn("date", headers)
+        self.assertEqual(body["headers"]["Authentication"], "Bearer ABC123")
 
     def test_post(self) -> Iterator[int]:
         text = "\n".join(
@@ -115,7 +115,7 @@ class TestRestClient(DeferrableTestCase):
         yield TIMEOUT
         status, headers, body = self._get_response_str()
         self.assertEqual(status, "POST https://httpbin.org/post 200 OK")
-        self.assertIn("Date", headers)
+        self.assertIn("date", headers)
         self.assertIn('"hello": "world!"', body)
 
     @unittest.skipIf(
