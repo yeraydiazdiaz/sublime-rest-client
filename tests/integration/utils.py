@@ -27,7 +27,7 @@ def parse_response(
         headers_dict = {}
         for header in headers.split("\n"):
             k, v = header.split(": ")
-            headers_dict[k] = v
+            headers_dict[k.lower()] = v
 
         body = json.loads(body) if parse_json else body
         return status, headers_dict, body
