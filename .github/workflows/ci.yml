@@ -8,10 +8,10 @@ env:
 jobs:
   lint:
     name: "Lint checks"
-    runs-on: "ubuntu-latest"
+    runs-on: "ubuntu-24.04"
     steps:
-      - uses: "actions/checkout@v2"
-      - uses: "actions/setup-python@v2"
+      - uses: "actions/checkout@v7"
+      - uses: "actions/setup-python@v7"
         with:
           python-version: "3.8"
 
@@ -29,12 +29,12 @@ jobs:
 
   tests:
     name: "Unit tests"
-    runs-on: "ubuntu-latest"
+    runs-on: "ubuntu-24.04"
     needs: lint
 
     steps:
-      - uses: "actions/checkout@v2"
-      - uses: "actions/setup-python@v2"
+      - uses: "actions/checkout@v7"
+      - uses: "actions/setup-python@v7"
         with:
           python-version: "3.8"
 
@@ -61,7 +61,7 @@ jobs:
         os: ["ubuntu-latest", "macOS-latest", "windows-latest"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - uses: SublimeText/UnitTesting/actions/setup@v1
         with:
           sublime-text-version: ${{ matrix.st-version }}
