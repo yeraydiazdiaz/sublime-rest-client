@@ -181,7 +181,8 @@ class RestRequestCommand(sublime_plugin.WindowCommand):
             return json.dumps(
                 payload,
                 indent=self.settings["format_json_indent"],
-                sort_keys=self.settings["format_json_indent"],
+                sort_keys=self.settings["format_json_sort_keys"],
+                ensure_ascii=False,
             )
         except Exception:
             print("Failed to format JSON payload")

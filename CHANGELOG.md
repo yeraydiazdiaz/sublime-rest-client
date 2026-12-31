@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep Unicode characters readable in formatted JSON responses and respect
+  `format_json_sort_keys` independently of indentation.
+
 ## 1.2.4 (2026-12-23)
 
 - Fix crash when no request block at position
